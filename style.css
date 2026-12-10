@@ -1,4 +1,4 @@
-/* ---------- Variables ---------- */
+/*Variables*/
 :root {
   --text: #14182b;
   --text-muted: #4b5470;
@@ -32,18 +32,19 @@ body {
   color: var(--text);
   line-height: 1.4;
 
-  background:
+  background:#9ac1f4
+  /*
     radial-gradient(circle at 15% 20%, #9810fa 0, transparent 29%),
-    radial-gradient(circle at 70% 15%, #9810fa 0, transparent 35%),
+    radial-gradient(circle at 85% 15%, #9810fa 0, transparent 35%),
     radial-gradient(circle at 70% 85%, #9810fa 0, transparent 35%),
-    radial-gradient(circle at 15% 20%, #9810fa 0, transparent 29%),
+    radial-gradient(circle at 20% 90%, #9810fa 0, transparent 29%),
     #c9c6ff;
-  background-attachment: fixed;
+  background-attachment: fixed;*/
 }
 
 /*GLASS EFFECT*/
 .glass {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -81,7 +82,7 @@ body {
   color: var(--text);
   padding: 0.55rem 0.9rem;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3);   /* fixed: was 03 */
+  border: 1px solid rgba(255, 255, 255, 0.3);   
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -93,7 +94,7 @@ body {
   cursor: pointer;
   transition: background 0.15s ease;
 }
-.add-btn:hover { background: rgba(255, 255, 255, 0.3); }   /* fixed: was 03 */
+.add-btn:hover { background: rgba(255, 255, 255, 0.3); }   
 
 .task-input:focus-visible,
 .priority-select:focus-visible,
@@ -113,7 +114,7 @@ body {
 }
 
 .column {
-  position: relative;      /* needed for the glass rod */
+  position: relative;      
   padding: 1rem;
   min-height: 420px;
 }
@@ -158,7 +159,7 @@ body {
 /*Task card*/
 .task-card {
   padding: 0.85rem 1rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;   /* fixed: was box-shadow */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;   
 }
 
 .task-card:hover {
@@ -222,3 +223,47 @@ body {
                 rgba(255, 255, 255, 0.15));
   }
 }
+
+/*TASK ACTIONS (Week 2)*/
+.task-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.action-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  min-width: 2rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.action-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.4); transform: translateY(-1px); }
+.action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.action-delete:hover:not(:disabled) { background: var(--priority-high-bg); }
+
+.action-btn:focus-visible,
+.edit-input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.edit-input {
+  width: 100%;
+  margin: 0 0 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0.2rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.task-title { cursor: text; overflow-wrap: anywhere; }
