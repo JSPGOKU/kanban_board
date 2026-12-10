@@ -1,4 +1,4 @@
-/*Variables*/
+/* ---------- Variables ---------- */
 :root {
   --text: #14182b;
   --text-muted: #4b5470;
@@ -223,47 +223,3 @@ body {
                 rgba(255, 255, 255, 0.15));
   }
 }
-
-/*TASK ACTIONS (Week 2)*/
-.task-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  margin-top: 0.7rem;
-}
-
-.action-btn {
-  font: inherit;
-  font-size: 0.85rem;
-  color: var(--text);
-  min-width: 2rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.15);
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-.action-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.4); transform: translateY(-1px); }
-.action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.action-delete:hover:not(:disabled) { background: var(--priority-high-bg); }
-
-.action-btn:focus-visible,
-.edit-input:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.edit-input {
-  width: 100%;
-  margin: 0 0 0.6rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--text);
-  padding: 0.2rem 0.5rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.task-title { cursor: text; overflow-wrap: anywhere; }
