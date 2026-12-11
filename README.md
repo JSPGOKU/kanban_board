@@ -1,5 +1,4 @@
-# TaskFlow – Kanban Board (Week 1)
-
+# TaskFlow – Kanban Board 
 A static Kanban board layout built with semantic HTML , CSS and JavaScript.
 
 ## Features
