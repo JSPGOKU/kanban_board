@@ -25,7 +25,21 @@
     </form>
   </header>
 
-  <!-- Cards are created in script.js -->
+  <!-- Week 3: search, filter, import and clear -->
+  <section class="toolbar glass">
+    <input id="search-input" class="task-input" type="search" placeholder="Search tasks..." aria-label="Search tasks" autocomplete="off">
+    <select id="priority-filter" class="priority-select" aria-label="Filter by priority">
+      <option value="all" selected>All priorities</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <button id="import-btn" class="add-btn" type="button">Import sample tasks</button>
+    <button id="clear-btn" class="add-btn" type="button">Clear board</button>
+    <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Cards are created by render() in script.js -->
   <main class="board">
 
     <section class="column glass" data-status="todo">

@@ -1,22 +1,68 @@
-// Data
+//Constants
 const STATUSES = ["todo", "doing", "done"];
+const PRIORITIES = ["high", "medium", "low"];
+const STORAGE_KEY = "taskflow.tasks";
+const IMPORT_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
 
-let tasks = [
-  { id: 1, title: "Design login page",         priority: "high",   dueDate: null, status: "todo" },
-  { id: 2, title: "Write project README",      priority: "low",    dueDate: null, status: "todo" },
-  { id: 3, title: "Set up database schema",    priority: "medium", dueDate: null, status: "todo" },
-  { id: 4, title: "Build Kanban board layout", priority: "high",   dueDate: null,  status: "doing" },
-  { id: 5, title: "Create REST API routes",    priority: "medium", dueDate: null, status: "doing" },
-  { id: 6, title: "Initialise Git repository", priority: "low",    dueDate: null,  status: "done" },
-];
+//Storage
+function isValidTask(t) {
+  return (
+    t &&
+    typeof t === "object" &&
+    typeof t.title === "string" &&
+    STATUSES.includes(t.status) &&
+    PRIORITIES.includes(t.priority)
+  );
+}
 
-//  DOM references 
+function loadTasks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];                                  
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isValidTask) : [];
+  } catch (err) {
+    console.warn("Could not read saved tasks:", err);     
+    return [];
+  }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (err) {
+    console.warn("Could not save tasks:", err);
+  }
+}
+
+//Data
+let tasks = loadTasks();
+let searchQuery = "";        // view-only search string
+let priorityFilter = "all";
+
+//DOM references
 const board = document.querySelector(".board");
 const form = document.querySelector(".add-task-form");
-const titleInput = document.querySelector(".task-input");
-const prioritySelect = document.querySelector(".priority-select");
+const titleInput = form.querySelector(".task-input");
+const prioritySelect = form.querySelector(".priority-select");
+const searchInput = document.getElementById("search-input");
+const filterSelect = document.getElementById("priority-filter");
+const importBtn = document.getElementById("import-btn");
+const clearBtn = document.getElementById("clear-btn");
+const statusMsg = document.getElementById("status-msg");
 
-// Rendering 
+//Status message
+let statusTimer;
+function showStatus(message, isError = false, autoHide = true) {
+  clearTimeout(statusTimer);
+  statusMsg.textContent = message;
+  statusMsg.classList.toggle("status-error", isError);
+  if (message && autoHide) {
+    statusTimer = setTimeout(() => (statusMsg.textContent = ""), 5000);
+  }
+}
+
+//Rendering
 function createCard(task) {
   const card = document.createElement("article");
   card.className = "task-card glass";
@@ -24,7 +70,7 @@ function createCard(task) {
 
   const title = document.createElement("h3");
   title.className = "task-title";
-  title.textContent = task.title;           
+  title.textContent = task.title;            
   title.title = "Double-click to edit";
 
   const meta = document.createElement("div");
@@ -47,7 +93,7 @@ function createCard(task) {
   actions.append(
     createButton("left", task.id, "◀", "Move left", index === 0),
     createButton("right", task.id, "▶", "Move right", index === STATUSES.length - 1),
-    createButton("delete", task.id, "🗑️", "Delete task", false)
+    createButton("delete", task.id, "🗑", "Delete task", false)
   );
 
   card.append(title, meta, actions);
@@ -66,21 +112,46 @@ function createButton(action, id, label, ariaLabel, disabled) {
   return btn;
 }
 
+function getVisibleTasks() {
+  return tasks.filter((t) => {
+    const matchesSearch = t.title.toLowerCase().includes(searchQuery);
+    const matchesPriority = priorityFilter === "all" || t.priority === priorityFilter;
+    return matchesSearch && matchesPriority;
+  });
+}
+
 function render() {
+  const visible = getVisibleTasks();
+  const filtering = searchQuery !== "" || priorityFilter !== "all";
+
   STATUSES.forEach((status) => {
     const column = board.querySelector(`.column[data-status="${status}"]`);
     const list = column.querySelector(".task-list");
-    const columnTasks = tasks.filter((t) => t.status === status);
+    const columnTasks = visible.filter((t) => t.status === status);
 
-    list.replaceChildren(...columnTasks.map(createCard));
+    if (columnTasks.length) {
+      list.replaceChildren(...columnTasks.map(createCard));
+    } else {
+      const empty = document.createElement("p");
+      empty.className = "empty-msg";
+      empty.textContent = filtering ? "No matching tasks" : "Nothing here yet";
+      list.replaceChildren(empty);
+    }
+    // counts match the cards you can see
     column.querySelector(".task-count").textContent = `(${columnTasks.length})`;
   });
 }
 
-//Actions (change data, then render)
+// save function: saves tasks to localStorage
+function commit() {
+  saveTasks();
+  render();
+}
+
+//Actions
 function addTask(title, priority) {
   tasks.push({ id: Date.now(), title, priority, dueDate: null, status: "todo" });
-  render();
+  commit();
 }
 
 function moveTask(id, direction) {
@@ -89,7 +160,7 @@ function moveTask(id, direction) {
   const newIndex = STATUSES.indexOf(task.status) + direction;
   if (newIndex < 0 || newIndex >= STATUSES.length) return;
   task.status = STATUSES[newIndex];
-  render();
+  commit();
 }
 
 function deleteTask(id) {
@@ -97,11 +168,57 @@ function deleteTask(id) {
   if (!task) return;
   if (confirm(`Delete "${task.title}"?`)) {
     tasks = tasks.filter((t) => t.id !== id);
-    render();
+    commit();
   }
 }
 
-// Add-task form
+function clearBoard() {
+  if (!tasks.length) {
+    showStatus("The board is already empty.");
+    return;
+  }
+  if (confirm("Remove ALL tasks from the board? This cannot be undone.")) {
+    tasks = [];
+    commit();
+    showStatus("Board cleared.");
+  }
+}
+
+//Import sample tasks
+async function importSampleTasks() {
+  const originalLabel = importBtn.textContent;
+  importBtn.disabled = true;
+  importBtn.textContent = "Importing...";
+  showStatus("Importing...", false, false);
+
+  try {
+    const response = await fetch(IMPORT_URL);
+    if (!response.ok) throw new Error(`Server responded with ${response.status}`);
+
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected response format");
+
+    const imported = data.map((item, i) => ({
+      id: Date.now() + i,                         
+      title: String(item.title),
+      priority: PRIORITIES[i % PRIORITIES.length],
+      dueDate: null,
+      status: item.completed ? "done" : "todo",
+    }));
+
+    tasks.push(...imported);
+    commit();
+    showStatus(`Imported ${imported.length} sample tasks.`);
+  } catch (err) {
+    console.error("Import failed:", err);
+    showStatus("Couldn't import sample tasks. Check your internet connection and try again.", true);
+  } finally {
+    importBtn.disabled = false;
+    importBtn.textContent = originalLabel;
+  }
+}
+
+//Add-task form
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const title = titleInput.value.trim();
@@ -120,7 +237,21 @@ form.addEventListener("submit", (e) => {
 
 titleInput.addEventListener("input", () => titleInput.setCustomValidity(""));
 
-// Event delegation: one click listener for the whole board 
+//Search, filter, import, clear
+searchInput.addEventListener("input", () => {
+  searchQuery = searchInput.value.trim().toLowerCase();
+  render();
+});
+
+filterSelect.addEventListener("change", () => {
+  priorityFilter = filterSelect.value;
+  render();
+});
+
+importBtn.addEventListener("click", importSampleTasks);
+clearBtn.addEventListener("click", clearBoard);
+
+
 board.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
@@ -133,7 +264,7 @@ board.addEventListener("click", (e) => {
   }
 });
 
-// double-click a title to edit it
+//Double-click a title to edit it
 board.addEventListener("dblclick", (e) => {
   const titleEl = e.target.closest(".task-title");
   if (!titleEl) return;
@@ -156,8 +287,12 @@ board.addEventListener("dblclick", (e) => {
     if (finished) return;
     finished = true;
     const newTitle = input.value.trim();
-    if (save && newTitle) task.title = newTitle;
-    render();
+    if (save && newTitle && newTitle !== task.title) {
+      task.title = newTitle;
+      commit();
+    } else {
+      render();
+    }
   };
 
   input.addEventListener("keydown", (ev) => {
@@ -167,5 +302,5 @@ board.addEventListener("dblclick", (e) => {
   input.addEventListener("blur", () => finish(true));
 });
 
-
+//run
 render();
